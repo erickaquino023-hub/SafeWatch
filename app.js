@@ -220,19 +220,6 @@ async function pollDevice() {
   }
 }
 
-// MANUAL CONNECT BUTTON
-$("connectForm").addEventListener("submit", event => {
-  event.preventDefault();
-
-  if (pollTimer) {
-    clearInterval(pollTimer);
-  }
-
-  pollDevice();
-
-  pollTimer = setInterval(pollDevice, 1000);
-});
-
 // CLEAR ALERT HISTORY
 $("clearAlerts").addEventListener("click", () => {
   alerts = [];

@@ -1,23 +1,30 @@
 
 const $ = id => document.getElementById(id);
 
-let baseUrl = "";
+// ESP32 CONNECTION
+const baseUrl = window.location.origin;
+
 let pollTimer = null;
 let alerts = [];
+let lastAlertState = false;
 
+// AUDIO
 let audioContext = null;
 let alarmOscillator = null;
 let alarmGain = null;
 let alarmTimer = null;
+
 let soundEnabled = false;
 let alertActive = false;
 
+// CONNECTION STATUS
 function setConnection(online, message) {
   $("status").textContent = online ? "Connected" : "Not connected";
   $("status").className = "pill " + (online ? "online" : "offline");
   $("connectionMessage").textContent = message;
 }
 
+// ALERT HISTORY
 function renderHistory() {
   const list = $("history");
   list.innerHTML = "";
@@ -32,20 +39,27 @@ function renderHistory() {
 
   alerts.slice().reverse().forEach(item => {
     const li = document.createElement("li");
+
     li.textContent =
       `${new Date(item.time).toLocaleString()} — ${item.message}`;
+
     list.appendChild(li);
   });
 }
 
 function addAlert(message) {
-  alerts.push({time: Date.now(), message});
+  alerts.push({
+    time: Date.now(),
+    message
+  });
+
   renderHistory();
 
   $("alertStatus").textContent = message;
   $("emergencyCard").classList.add("emergency-active");
 }
 
+// EMERGENCY SOUND
 function startAlarm() {
   if (!soundEnabled || !audioContext || alarmTimer) return;
 
@@ -66,6 +80,7 @@ function startAlarm() {
 
   alarmTimer = setInterval(() => {
     highTone = !highTone;
+
     alarmOscillator.frequency.setTargetAtTime(
       highTone ? 1100 : 750,
       audioContext.currentTime,
@@ -73,7 +88,8 @@ function startAlarm() {
     );
   }, 450);
 
-  $("soundMessage").textContent = "🚨 Emergency alarm is playing!";
+  $("soundMessage").textContent =
+    "Emergency alarm is playing!";
 }
 
 function stopAlarm() {
@@ -101,6 +117,7 @@ function stopAlarm() {
     : "Emergency sound is ready.";
 }
 
+// ENABLE SOUND
 $("enableSound").addEventListener("click", async () => {
   const AudioContextClass =
     window.AudioContext || window.webkitAudioContext;
@@ -119,6 +136,7 @@ $("enableSound").addEventListener("click", async () => {
     await audioContext.resume();
 
     soundEnabled = true;
+
     $("soundMessage").textContent =
       "Emergency sound enabled!";
 
@@ -127,34 +145,43 @@ $("enableSound").addEventListener("click", async () => {
     if (alertActive) {
       startAlarm();
     }
+
   } catch (error) {
     $("soundMessage").textContent =
-      "Couldn't enable sound. Please try again.";
+      "Couldn't enable sound. Try again.";
   }
 });
 
 $("stopAlarm").addEventListener("click", stopAlarm);
 
+// READ ESP32 DATA
 async function pollDevice() {
   try {
     const response = await fetch(
       `${baseUrl}/api/status`,
-      {cache: "no-store"}
+      {
+        cache: "no-store"
+      }
     );
 
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+      throw new Error("HTTP " + response.status);
     }
 
     const data = await response.json();
 
+    // LIVE SENSOR READINGS
     $("xValue").textContent = Number(data.x).toFixed(2);
     $("yValue").textContent = Number(data.y).toFixed(2);
     $("zValue").textContent = Number(data.z).toFixed(2);
 
-    setConnection(true, "Receiving readings from your ESP32.");
+    setConnection(
+      true,
+      "Receiving live readings from your ESP32."
+    );
 
-    if (data.alert === true && !window.lastAlertState) {
+    // NEW MOVEMENT ALERT
+    if (data.alert === true && !lastAlertState) {
       alertActive = true;
 
       addAlert(
@@ -166,44 +193,57 @@ async function pollDevice() {
 
       if (!soundEnabled) {
         $("soundMessage").textContent =
-          "Emergency detected! Tap Enable emergency sound.";
+          "Movement alert detected. Enable emergency sound.";
       }
     }
 
+    // ALERT ENDED
     if (data.alert !== true) {
       alertActive = false;
-      $("emergencyCard").classList.remove("emergency-active");
+
+      $("emergencyCard").classList.remove(
+        "emergency-active"
+      );
+
+      if (alarmTimer) {
+        stopAlarm();
+      }
     }
 
-    window.lastAlertState = Boolean(data.alert);
+    lastAlertState = Boolean(data.alert);
 
   } catch (error) {
     setConnection(
       false,
-      "Couldn't reach the ESP32. Check Wi-Fi and the address, then try again."
+      "ESP32 connection lost. Checking again..."
     );
   }
 }
 
+// MANUAL CONNECT BUTTON
 $("connectForm").addEventListener("submit", event => {
   event.preventDefault();
-
-  baseUrl = $("deviceUrl").value.trim().replace(/\/+$/, "");
 
   if (pollTimer) {
     clearInterval(pollTimer);
   }
 
   pollDevice();
+
   pollTimer = setInterval(pollDevice, 1000);
 });
 
+// CLEAR ALERT HISTORY
 $("clearAlerts").addEventListener("click", () => {
   alerts = [];
+
   renderHistory();
-  $("alertStatus").textContent = "No new alerts reported.";
+
+  $("alertStatus").textContent =
+    "No new alerts reported.";
 });
 
+// SAVE EMERGENCY CONTACT
 $("saveContact").addEventListener("click", () => {
   localStorage.setItem(
     "safewatchContactName",
@@ -215,15 +255,18 @@ $("saveContact").addEventListener("click", () => {
     $("contactPhone").value
   );
 
-  $("contactMessage").textContent = "Saved on this device.";
+  $("contactMessage").textContent =
+    "Saved on this device.";
 });
 
+// LOAD SAVED CONTACT
 $("contactName").value =
   localStorage.getItem("safewatchContactName") || "";
 
 $("contactPhone").value =
   localStorage.getItem("safewatchContactPhone") || "";
 
+// OPTIONAL SERVICE WORKER
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
@@ -232,4 +275,15 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+// INITIALIZE
 renderHistory();
+
+setConnection(
+  false,
+  "Connecting to SafeWatch ESP32..."
+);
+
+// AUTOMATIC CONNECTION
+pollDevice();
+
+pollTimer = setInterval(pollDevice, 1000);

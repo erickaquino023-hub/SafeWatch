@@ -5,13 +5,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0b1220">
-  <meta name="description" content="SafeWatch ESP32 movement-monitoring prototype">
-  <link rel="manifest" href="manifest.json">
+  <meta name="description" content="SafeWatch ESP32 movement monitoring">
+
   <link rel="stylesheet" href="style.css">
+
   <title>SafeWatch</title>
 </head>
+
 <body>
   <main class="shell">
+
     <header class="top">
       <div class="brand">
         <span class="mark">S</span>
@@ -20,23 +23,28 @@
           <p>ESP32 companion</p>
         </div>
       </div>
-      <span id="status" class="pill offline">Not connected</span>
+
+      <span id="status" class="pill offline">
+        Connecting...
+      </span>
     </header>
 
     <section class="hero card">
       <div class="eyebrow">DEVICE CONNECTION</div>
       <h2>Your watch, at a glance.</h2>
-      <p>Connect your phone to the SafeWatch ESP32 Wi-Fi network, then enter its local address.</p>
 
-      <form id="connectForm">
-        <label for="deviceUrl">ESP32 address</label>
-        <div class="connect-row">
-          <input id="deviceUrl" type="url" value="http://192.168.4.1" required>
-          <button type="submit">Connect</button>
-        </div>
-      </form>
+      <p>
+        SafeWatch automatically connects to your ESP32
+        when your phone joins its Wi-Fi network.
+      </p>
 
-      <p class="hint" id="connectionMessage">Not connected yet.</p>
+      <p class="hint">
+        Device address: 192.168.4.1
+      </p>
+
+      <p class="hint" id="connectionMessage">
+        Connecting to your watch...
+      </p>
     </section>
 
     <section class="section-heading">
@@ -44,10 +52,12 @@
         <div class="eyebrow">LIVE MONITOR</div>
         <h2>Movement readings</h2>
       </div>
+
       <span class="live-dot">● LIVE</span>
     </section>
 
     <section class="metrics">
+
       <article class="metric card">
         <span>X AXIS</span>
         <strong id="xValue">—</strong>
@@ -65,18 +75,21 @@
         <strong id="zValue">—</strong>
         <small>Acceleration</small>
       </article>
+
     </section>
 
-    <!-- EMERGENCY ALERT -->
     <section class="card alert-card" id="emergencyCard">
       <div>
         <div class="eyebrow">SAFETY EVENTS</div>
+
         <h2>🚨 Alert status</h2>
 
-        <p id="alertStatus">No new alerts reported.</p>
+        <p id="alertStatus">
+          No new alerts reported.
+        </p>
 
         <p id="soundMessage" class="hint">
-          Enable sound to hear emergency alerts.
+          Enable sound to hear alerts.
         </p>
 
         <button id="enableSound" type="button">
@@ -91,8 +104,8 @@
       <span class="alert-icon">!</span>
     </section>
 
-    <!-- ALERT HISTORY -->
     <section class="card">
+
       <div class="section-heading compact">
         <div>
           <div class="eyebrow">RECENT ACTIVITY</div>
@@ -105,36 +118,57 @@
       </div>
 
       <ul id="history" class="history">
-        <li class="empty">No alerts recorded in this session.</li>
+        <li class="empty">
+          No alerts recorded in this session.
+        </li>
       </ul>
+
     </section>
 
-    <!-- EMERGENCY CONTACT -->
     <section class="card">
+
       <div class="eyebrow">EMERGENCY CONTACT</div>
+
       <h2>Contact information</h2>
 
-      <label for="contactName">Contact name</label>
-      <input id="contactName" placeholder="e.g. Parent or guardian">
+      <label for="contactName">
+        Contact name
+      </label>
 
-      <label for="contactPhone">Phone number</label>
-      <input id="contactPhone" type="tel" placeholder="Phone number">
+      <input
+        id="contactName"
+        placeholder="Parent or guardian"
+      >
+
+      <label for="contactPhone">
+        Phone number
+      </label>
+
+      <input
+        id="contactPhone"
+        type="tel"
+        placeholder="Phone number"
+      >
 
       <button id="saveContact" class="secondary" type="button">
         Save contact on this phone
       </button>
 
       <p class="hint" id="contactMessage">
-        Contact details stay in this browser on this device.
+        Contact details stay in this browser.
       </p>
+
     </section>
 
     <footer>
-      SafeWatch is an experimental prototype, not a medical device.
-      It cannot diagnose or reliably detect falls or seizures.
+      SafeWatch is an experimental prototype,
+      not a medical device. It cannot diagnose
+      or reliably detect falls or seizures.
     </footer>
+
   </main>
 
   <script src="app.js"></script>
+
 </body>
 </html>
